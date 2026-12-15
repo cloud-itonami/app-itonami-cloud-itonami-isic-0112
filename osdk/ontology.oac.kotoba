@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0112
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ricepaddyoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0112")
+  (:iri-base "https://itonami.cloud/ns/rice-paddy-operations#")
+
+  (class :rice-paddy-operations/PaddyField
+    (:extends [:kotoba/Resource])
+    (:implements [:rice-paddy-operations/DomainGovernedArtifact])
+    (:primary-key :rice-paddy-operations/entityId)
+    (:required [:rice-paddy-operations/entityId :rice-paddy-operations/fieldName :rice-paddy-operations/areaHectares :rice-paddy-operations/riceVariety :rice-paddy-operations/currentPhase :rice-paddy-operations/soilType :rice-paddy-operations/lastUpdated])
+    (:invariant "Every operation on a PaddyField must pass through the governor pipeline (intake -> advise -> govern -> decide) before execution; no direct f")
+    (:meaning "governor"))
+
+  (class :rice-paddy-operations/OperationSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:rice-paddy-operations/DomainGovernedArtifact])
+    (:primary-key :rice-paddy-operations/entityId)
+    (:required [:rice-paddy-operations/entityId :rice-paddy-operations/operationType :rice-paddy-operations/scheduledStart :rice-paddy-operations/scheduledEnd :rice-paddy-operations/status :rice-paddy-operations/priority :rice-paddy-operations/requiresApproval])
+    (:invariant "AuditLedgerEntry records are append-only and immutable; once written, they cannot be modified or deleted, ensuring full transparency over al")
+    (:meaning "ledger"))
+
+  (class :rice-paddy-operations/WaterLevelLog
+    (:extends [:kotoba/Resource])
+    (:implements [:rice-paddy-operations/DomainGovernedArtifact])
+    (:primary-key :rice-paddy-operations/entityId)
+    (:required [:rice-paddy-operations/entityId :rice-paddy-operations/measuredDepthCm :rice-paddy-operations/measurementTime :rice-paddy-operations/source :rice-paddy-operations/irrigationEvent :rice-paddy-operations/targetDepthCm])
+    (:invariant "WaterLevelLog entries must maintain measured depth within 2cm of the target depth for the current rice growth stage; deviations trigger an i")
+    (:meaning "constraint"))
+
+  (class :rice-paddy-operations/SupplyProcurement
+    (:extends [:kotoba/Resource])
+    (:implements [:rice-paddy-operations/DomainGovernedArtifact])
+    (:primary-key :rice-paddy-operations/entityId)
+    (:required [:rice-paddy-operations/entityId :rice-paddy-operations/itemDescription :rice-paddy-operations/quantity :rice-paddy-operations/unitCost :rice-paddy-operations/procurementDate :rice-paddy-operations/approved])
+    (:invariant "SupplyProcurement records with total cost exceeding a configurable threshold must be approved by the governor before fulfillment.")
+    (:meaning "gate"))
+
+  (class :rice-paddy-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:rice-paddy-operations/DomainGovernedArtifact])
+    (:primary-key :rice-paddy-operations/entityId)
+    (:required [:rice-paddy-operations/entityId :rice-paddy-operations/decisionType :rice-paddy-operations/decisionTimestamp :rice-paddy-operations/actorId :rice-paddy-operations/reasoning :rice-paddy-operations/ledgerIndex])
+    (:invariant "Every YieldRecord must be traceable to a completed OperationSchedule of type harvest on the linked PaddyField, ensuring end-to-end operation")
+    (:meaning "traceability"))
+
+  (class :rice-paddy-operations/YieldRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:rice-paddy-operations/DomainGovernedArtifact])
+    (:primary-key :rice-paddy-operations/entityId)
+    (:required [:rice-paddy-operations/entityId :rice-paddy-operations/yieldWeightKg :rice-paddy-operations/harvestDate :rice-paddy-operations/riceQualityGrade :rice-paddy-operations/harvestAreaHectares :rice-paddy-operations/notes])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of rice yield output from a paddy field for a given harvest cycle."))
+
+  (relation :rice-paddy-operations/fieldHasOperation
+    (:from :rice-paddy-operations/PaddyField)
+    (:to :rice-paddy-operations/OperationSchedule)
+    (:foreign-key :rice-paddy-operations/entityId))
+
+  (relation :rice-paddy-operations/fieldHasWaterLog
+    (:from :rice-paddy-operations/PaddyField)
+    (:to :rice-paddy-operations/WaterLevelLog)
+    (:foreign-key :rice-paddy-operations/entityId))
+
+  (relation :rice-paddy-operations/operationRequiresProcurement
+    (:from :rice-paddy-operations/OperationSchedule)
+    (:to :rice-paddy-operations/SupplyProcurement)
+    (:foreign-key :rice-paddy-operations/entityId))
+
+  (relation :rice-paddy-operations/fieldProducedYield
+    (:from :rice-paddy-operations/PaddyField)
+    (:to :rice-paddy-operations/YieldRecord)
+    (:foreign-key :rice-paddy-operations/entityId))
+
+  (relation :rice-paddy-operations/operationLedgerEntry
+    (:from :rice-paddy-operations/OperationSchedule)
+    (:to :rice-paddy-operations/AuditLedgerEntry)
+    (:foreign-key :rice-paddy-operations/entityId))
+
+  (action :rice-paddy-operations/schedule-planting-operation
+    (:target :rice-paddy-operations/OperationSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new planting operation schedule for a paddy field, routing through the governor pipeline for approval if required."))
+
+  (action :rice-paddy-operations/record-water-level
+    (:target :rice-paddy-operations/WaterLevelLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new water-level measurement entry to the log for a paddy field, triggering irrigation advisories if depth deviates from target."))
+
+  (action :rice-paddy-operations/approve-operation
+    (:target :rice-paddy-operations/OperationSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approves a held operation that was escalated by the governor, transitioning its status from held to in-progress."))
+
+  (action :rice-paddy-operations/initiate-procurement
+    (:target :rice-paddy-operations/SupplyProcurement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new supply procurement record linked to an operation, pending governor approval."))
+
+  (action :rice-paddy-operations/log-harvest-yield
+    (:target :rice-paddy-operations/YieldRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the yield output from a completed harvest operation on a paddy field."))
+
+  (action :rice-paddy-operations/hold-operation
+    (:target :rice-paddy-operations/OperationSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Places an operation on hold pending further review, appending a hold decision to the audit ledger."))
+
+)
