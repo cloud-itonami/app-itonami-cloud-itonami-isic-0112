@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PaddyField } from './PaddyField.js';
+import type { Isic0112ConceptNode } from './Isic0112ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace WaterLevelLog {
+export namespace Isic0112CrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'irrigationEvent'
-    | 'measuredDepthCm'
-    | 'measurementTime'
-    | 'source'
-    | 'targetDepthCm'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly field: $SingleLinkAccessor<PaddyField>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic0112ConceptNode>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +58,15 @@ export namespace WaterLevelLog {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +82,33 @@ export namespace WaterLevelLog {
     /**
      *   property status: active
      *
-     *   display name: 'IrrigationEvent'
+     *   display name: 'MappingRelation'
      */
-    readonly irrigationEvent: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredDepthCm'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measuredDepthCm: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasurementTime'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly measurementTime: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Source'
+     *   display name: 'TargetConceptCode'
      */
-    readonly source: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetDepthCm'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly targetDepthCm: $PropType['double'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace WaterLevelLog {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<WaterLevelLog, WaterLevelLog.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic0112CrosswalkEdge, Isic0112CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof WaterLevelLog.Props = keyof WaterLevelLog.Props,
-  > = $Osdk.Instance<WaterLevelLog, OPTIONS, K>;
+    K extends keyof Isic0112CrosswalkEdge.Props = keyof Isic0112CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic0112CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof WaterLevelLog.Props = keyof WaterLevelLog.Props,
+    K extends keyof Isic0112CrosswalkEdge.Props = keyof Isic0112CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface WaterLevelLog extends $ObjectTypeDefinition {
+export interface Isic0112CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'WaterLevelLog';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic0112CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: WaterLevelLog.ObjectSet;
-    props: WaterLevelLog.Props;
-    linksType: WaterLevelLog.Links;
-    strictProps: WaterLevelLog.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'WaterLevelLog';
-    description: 'An append-only record of water-level measurements and irrigation events for a paddy field.';
-    displayName: 'Water Level Log';
+    objectSet: Isic0112CrosswalkEdge.ObjectSet;
+    props: Isic0112CrosswalkEdge.Props;
+    linksType: Isic0112CrosswalkEdge.Links;
+    strictProps: Isic0112CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic0112CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-0112 concepts to external registries.';
+    displayName: 'ISIC-0112 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +160,30 @@ export interface WaterLevelLog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      field: $ObjectMetadata.Link<PaddyField, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic0112ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +193,15 @@ export interface WaterLevelLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +217,33 @@ export interface WaterLevelLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IrrigationEvent'
+       *   display name: 'MappingRelation'
        */
-      irrigationEvent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredDepthCm'
+       *   display name: 'OntologyVerificationState'
        */
-      measuredDepthCm: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasurementTime'
+       *   display name: 'RepositoryAnchorId'
        */
-      measurementTime: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Source'
+       *   display name: 'TargetConceptCode'
        */
-      source: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetDepthCm'
+       *   display name: 'TargetSchemeCode'
        */
-      targetDepthCm: $PropertyDef<'double', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface WaterLevelLog extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.WaterLevelLog';
+    rid: 'ri.Isic0112CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const WaterLevelLog = {
+export const Isic0112CrosswalkEdge = {
   type: 'object',
-  apiName: 'WaterLevelLog',
+  apiName: 'Isic0112CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.WaterLevelLog',
+    rid: 'ri.Isic0112CrosswalkEdge',
   },
-} satisfies WaterLevelLog & { internalDoNotUseMetadata: { rid: string } } as WaterLevelLog;
+} satisfies Isic0112CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic0112CrosswalkEdge;

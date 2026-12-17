@@ -1,6 +1,3 @@
-export { approveOperation } from './actions/approveOperation.js';
-export { holdOperation } from './actions/holdOperation.js';
-export { initiateProcurement } from './actions/initiateProcurement.js';
-export { logHarvestYield } from './actions/logHarvestYield.js';
-export { recordWaterLevel } from './actions/recordWaterLevel.js';
-export { schedulePlantingOperation } from './actions/schedulePlantingOperation.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
